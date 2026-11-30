@@ -8,7 +8,7 @@ binding = "ASSETS"
 run_worker_first = ["/api/*", "/v/*"]
 
 [vars]
-SCHOOL_NAME = "○○고등학교"
+SCHOOL_NAME = "웅남중학교"
 
 # `npx wrangler d1 create early-leave-db` 실행 후 나온 database_id 로 바꾸세요.
 [[d1_databases]]
