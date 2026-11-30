@@ -4,6 +4,7 @@
   "private": true,
   "description": "조퇴확인증 발급·기록·대시보드 (Cloudflare Workers + D1)",
   "scripts": {
+    "build": "echo \"no build step\"",
     "dev": "wrangler dev",
     "db:init:local": "wrangler d1 migrations apply early-leave-db --local",
     "db:init:remote": "wrangler d1 migrations apply early-leave-db --remote",
