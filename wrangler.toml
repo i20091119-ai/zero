@@ -14,7 +14,7 @@ SCHOOL_NAME = "웅남중학교"
 [[d1_databases]]
 binding = "DB"
 database_name = "early-leave-db"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "825d6e85-bb28-4cfa-b5fe-695d713c5f5d"
 migrations_dir = "migrations"
 
 # 관리자 PIN 은 비밀값으로 설정합니다:  npx wrangler secret put ADMIN_PIN
