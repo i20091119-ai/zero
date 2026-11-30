@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>조퇴확인증 발급</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%232c5be8'/><path d='M12 24H9a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h3M19 21l5-5-5-5M24 16H13' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/vendor/qrcode.js"></script>
+</head>
+<body>
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1>조퇴확인증 발급</h1>
+        <p id="today-label">학생 정보를 입력하면 오른쪽에서 확인증을 미리 볼 수 있어요.</p>
+      </div>
+    </div>
+
+    <div class="issue-grid">
+      <div>
+        <form id="form" class="card card-pad" novalidate>
+          <section class="form-section">
+            <h3><span class="num">1</span>학생 정보</h3>
+            <div class="row row-4">
+              <div class="field"><label for="grade">학년<span class="req">*</span></label>
+                <select id="grade" name="grade" class="input" required>
+                  <option value="">선택</option><option>1</option><option>2</option><option>3</option>
+                </select></div>
+              <div class="field"><label for="class_no">반<span class="req">*</span></label>
+                <input id="class_no" name="class_no" class="input" type="number" min="1" max="30" inputmode="numeric" required placeholder="3"></div>
+              <div class="field"><label for="student_no">번호<span class="req">*</span></label>
+                <input id="student_no" name="student_no" class="input" type="number" min="1" max="60" inputmode="numeric" required placeholder="12"></div>
+              <div class="field"><label for="name">이름<span class="req">*</span></label>
+                <input id="name" name="name" class="input" required maxlength="30" placeholder="홍길동" autocomplete="off"></div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3><span class="num">2</span>조퇴 사유</h3>
+            <div class="chips" id="reason-chips" role="radiogroup" aria-label="조퇴 사유"></div>
+            <div class="field" style="margin-top:12px">
+              <label for="reason_detail">상세 사유</label>
+              <textarea id="reason_detail" name="reason_detail" class="input" maxlength="300" placeholder="예) 발열(38.2℃)로 보건실 방문 후 귀가, ○○병원 정형외과 진료 예약"></textarea>
+            </div>
+            <div class="row row-2" style="margin-top:12px">
+              <div class="field"><label for="leave_date">조퇴 일자</label><input id="leave_date" name="leave_date" class="input" type="date"></div>
+              <div class="field"><label for="leave_time">조퇴 시각</label><input id="leave_time" name="leave_time" class="input" type="time"></div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3><span class="num">3</span>보호자 확인 · 귀가</h3>
+            <div class="row row-3">
+              <div class="field"><label for="guardian_relation">관계</label>
+                <select id="guardian_relation" name="guardian_relation" class="input">
+                  <option value="">선택</option><option>어머니</option><option>아버지</option><option>조부모</option><option>기타 보호자</option>
+                </select></div>
+              <div class="field"><label for="guardian_name">보호자 이름</label><input id="guardian_name" name="guardian_name" class="input" maxlength="30" placeholder="선택 입력"></div>
+              <div class="field"><span class="label">보호자 연락</span>
+                <label class="switch" style="height:44px"><input type="checkbox" id="guardian_contacted" name="guardian_contacted"> 통화로 확인함</label></div>
+            </div>
+            <div class="field" style="margin-top:12px"><span class="label">귀가 방법</span>
+              <div class="chips" id="return-chips" role="radiogroup" aria-label="귀가 방법"></div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3><span class="num">4</span>확인 교사</h3>
+            <div class="row row-2">
+              <div class="field"><label for="teacher">교사 이름<span class="req">*</span></label><input id="teacher" name="teacher" class="input" maxlength="30" required placeholder="담임 또는 확인 교사"></div>
+              <div class="field"><label for="note">비고 (확인증 미표시)</label><input id="note" name="note" class="input" maxlength="300" placeholder="내부 메모"></div>
+            </div>
+          </section>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary btn-lg" id="submit"><span class="ico"></span>발급하고 인쇄</button>
+            <button type="button" class="btn btn-lg" id="save-only">기록만 저장</button>
+            <button type="reset" class="btn btn-ghost">초기화</button>
+          </div>
+        </form>
+
+        <section class="card card-pad" style="margin-top:24px">
+          <div class="card-head">
+            <div><h2>오늘 발급한 확인증</h2><p class="sub" id="today-count">불러오는 중…</p></div>
+            <a class="btn btn-sm" href="/dashboard.html">전체 기록 보기 →</a>
+          </div>
+          <ul class="list" id="today-list"></ul>
+        </section>
+      </div>
+
+      <aside class="preview-wrap">
+        <div class="preview-toolbar">
+          <span class="title">미리보기</span>
+          <div class="seg" id="paper" role="group" aria-label="용지">
+            <button type="button" data-paper="a5">A5</button>
+            <button type="button" data-paper="a4">A4</button>
+            <button type="button" data-paper="receipt">영수증 80mm</button>
+          </div>
+        </div>
+        <div class="preview-stage" id="preview"></div>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module" src="/assets/issue.js"></script>
+</body>
+</html>

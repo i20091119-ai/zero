@@ -1,0 +1,21 @@
+name = "early-leave-pass"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/v/*"]
+
+[vars]
+SCHOOL_NAME = "○○고등학교"
+
+# `npx wrangler d1 create early-leave-db` 실행 후 나온 database_id 로 바꾸세요.
+[[d1_databases]]
+binding = "DB"
+database_name = "early-leave-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# 관리자 PIN 은 비밀값으로 설정합니다:  npx wrangler secret put ADMIN_PIN
+# 로컬 개발 시에는 .dev.vars 파일에 ADMIN_PIN=1234 처럼 적어 두세요.

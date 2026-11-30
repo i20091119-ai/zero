@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>조퇴확인증 확인</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <main class="verify-page">
+    <div class="card verify-card">
+      <div class="verify-status loading" id="status">
+        <div class="ico"></div>
+        <h1>확인 중…</h1>
+        <p>&nbsp;</p>
+      </div>
+      <div class="verify-body" id="body"></div>
+      <div class="verify-foot" id="foot"></div>
+    </div>
+  </main>
+  <script type="module">
+    import { esc, fmtDate, ICONS } from '/assets/common.js';
+    const id = location.pathname.split('/').pop();
+    const MSG = {
+      valid:     ['유효한 확인증', '교문 통과를 허가합니다', ICONS.check],
+      expired:   ['기간 만료', '발급 당일에만 유효합니다', ICONS.alert],
+      future:    ['아직 유효하지 않음', '조퇴 일자가 오늘이 아닙니다', ICONS.alert],
+      canceled:  ['취소된 확인증', '학교에서 취소 처리한 확인증입니다', ICONS.x],
+      not_found: ['확인되지 않음', '등록되지 않은 확인증입니다', ICONS.x],
+    };
+    const [res, cfg] = await Promise.all([
+      fetch('/api/verify/' + encodeURIComponent(id)).then((r) => r.json()).catch(() => ({ status: 'not_found' })),
+      fetch('/api/config').then((r) => r.json()),
+    ]);
+    const [title, sub, icon] = MSG[res.status] || MSG.not_found;
+    const st = document.getElementById('status');
+    st.className = 'verify-status ' + (MSG[res.status] ? res.status : 'not_found');
+    st.innerHTML = `<div class="ico">${icon}</div><h1>${title}</h1><p>${sub}</p>`;
+    document.getElementById('foot').textContent = `${cfg.schoolName} · 조회 시각 ${new Date().toLocaleString('ko-KR')}`;
+    if (res.serial) {
+      document.getElementById('body').innerHTML = `<dl>
+        <dt>학생</dt><dd class="big">${esc(res.name)}</dd>
+        <dt>학년/반</dt><dd>${res.grade}학년 ${res.class_no}반 ${res.student_no}번</dd>
+        <dt>조퇴 일시</dt><dd>${esc(fmtDate(res.leave_date))} ${esc(res.leave_time)}</dd>
+        <dt>귀가 방법</dt><dd>${esc(res.return_method || '-')}</dd>
+        <dt>확인 교사</dt><dd>${esc(res.teacher)}</dd>
+        <dt>발급번호</dt><dd>${esc(res.serial)}</dd></dl>`;
+    }
+  </script>
+</body>
+</html>
